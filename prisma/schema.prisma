@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Cliente {
+  id           Int          @id @default(autoincrement())
+  nome         String
+  cpf          String       @unique
+  email        String       @unique
+  senha        String
+  rendaMensal  Float        @map("renda_mensal")
+  saldo        Float        @default(0)
+  score        Int          @default(0)
+  inadimplente Boolean      @default(false)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  emprestimos  Emprestimo[]
+
+  @@map("clientes")
+}
+
+model Emprestimo {
+  id              Int       @id @default(autoincrement())
+  clienteId       Int       @map("cliente_id")
+  valorSolicitado Float     @map("valor_solicitado")
+  valorAprovado   Float?    @map("valor_aprovado")
+  taxaJuros       Float     @map("taxa_juros")
+  prazoMeses      Int       @map("prazo_meses")
+  saldoDevedor    Float     @default(0) @map("saldo_devedor")
+  status          String    @default("PENDENTE")
+  motivoRecusa    String?   @map("motivo_recusa")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  cliente         Cliente   @relation(fields: [clienteId], references: [id])
+  parcelas        Parcela[]
+
+  @@map("emprestimos")
+}
+
+model Parcela {
+  id              Int       @id @default(autoincrement())
+  emprestimoId    Int       @map("emprestimo_id")
+  numeroParcela   Int       @map("numero_parcela")
+  valor           Float
+  dataVencimento  DateTime  @map("data_vencimento")
+  status          String    @default("PENDENTE")
+  dataPagamento   DateTime? @map("data_pagamento")
+  emprestimo      Emprestimo @relation(fields: [emprestimoId], references: [id])
+
+  @@map("parcelas")
+}
