@@ -65,20 +65,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setCliente(normalizedCliente);
   };
 
-  return (
-    <AuthContext.Provider
-      value={{
-        cliente,
-        token,
-        isAuthenticated: !!token,
-        login,
-        logout,
-        updateCliente,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo(
+    () => ({
+      cliente,
+      token,
+      isAuthenticated: !!token,
+      login,
+      logout,
+      updateCliente,
+    }),
+    [cliente, token]
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 
